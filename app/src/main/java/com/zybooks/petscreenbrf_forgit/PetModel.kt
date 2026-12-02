@@ -12,6 +12,7 @@ data class PetModel(
     val petImage: Int,
     var isSelected: Boolean,
     var isWorking: Boolean,
+    var isOwned: Boolean = false,
     //Make enum vvvv
     var petState: PetStates = PetStates.IDLE,
     //0 = idle, happens whenever it is not moving
