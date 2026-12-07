@@ -1,3 +1,18 @@
 <resources>
     <string name="app_name">PetScreenBRF_forGit</string>
+
+    <string name="wormholder">Wormholder</string>
+    <string name="purpleholder">Purpleholder</string>
+
+    <string name="wood_cutting_upgrade_1">Wood Cutting Upgrade 1</string>
+    <string name="wood_cutting_upgrade_2">Wood Cutting Upgrade 2</string>
+    <string name="wood_cutting_upgrade_3">Wood Cutting Upgrade 3</string>
+    <string name="wood_cutting_upgrade_4">Wood Cutting Upgrade 4</string>
+    <string name="wood_cutting_upgrade_5">Wood Cutting Upgrade 5</string>
+    <string name="wood_cutting_upgrade_6">Wood Cutting Upgrade 6</string>
+    <string name="wood_cutting_upgrade_7">Wood Cutting Upgrade 7</string>
+    <string name="wood_cutting_upgrade_8">Wood Cutting Upgrade 8</string>
+    <string name="wood_cutting_upgrade_9">Wood Cutting Upgrade 9</string>
+    <string name="wood_cutting_upgrade_10">Wood Cutting Upgrade 10</string>
+    <string name="Limber_upgrades">Upgrades</string>
 </resources>

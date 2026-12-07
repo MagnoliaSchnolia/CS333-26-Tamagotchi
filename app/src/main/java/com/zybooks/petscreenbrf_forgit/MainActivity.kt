@@ -6,7 +6,9 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -20,9 +22,32 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             PetScreenBRF_forGitTheme() {
-                Scaffold(modifier = Modifier.fillMaxSize()) {innerPadding ->
-                    PetScreenVisuals(modifier = Modifier.padding(innerPadding))
-                }
+                //One database for the whole app
+                val database = Database(this)
+
+               // Scaffold(modifier = Modifier.fillMaxSize()) {//innerPadding ->
+                    Surface(
+                        modifier = Modifier.fillMaxSize(),
+                        color = MaterialTheme.colorScheme.background
+                    ) {
+                        NavGraph()
+                    }
+                    //PetScreenVisuals(modifier = Modifier.padding(innerPadding))
+                //}
+
+
+                //Create all viewmodels
+                // val lumberViewModel = LumberViewModelClass(database)
+
+
+                /*val lumberViewModel = LumberViewModelClass(database)
+
+                Surface(
+                        modifier = Modifier.fillMaxSize(),
+                color = MaterialTheme.colorScheme.background
+                ) {
+                FarmingAppScreen(lumberViewModel)
+                }*/
             }
         }
     }
@@ -30,10 +55,10 @@ class MainActivity : ComponentActivity() {
 
 
 
-@Preview(showBackground = true)
+/*@Preview(showBackground = true)
 @Composable
 fun ScreenPreview() {
     PetScreenBRF_forGitTheme {
         PetScreenVisuals()
     }
-}
+}*/

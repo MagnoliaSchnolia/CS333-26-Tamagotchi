@@ -29,6 +29,12 @@
             android:label="@string/app_name"
             android:theme="@style/Theme.PetScreenBRF_forGit"
             android:windowSoftInputMode="adjustResize"/>
+        <activity
+            android:name=".LumberIconPopUp"
+            android:exported="false"
+            android:label="@string/app_name"
+            android:theme="@style/Theme.PetScreenBRF_forGit"
+            android:windowSoftInputMode="adjustResize"/>
     </application>
 
 </manifest>

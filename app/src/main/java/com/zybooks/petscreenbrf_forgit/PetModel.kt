@@ -8,7 +8,7 @@ import java.io.Serializable
 data class PetModel(
     //make enum vvvv
     val typeOfPet: Int,
-    val name: String,
+    val name: Int,//String,
     val petImage: Int,
     var isSelected: Boolean,
     var isWorking: Boolean,
@@ -29,8 +29,7 @@ data class PetModel(
     var petThirst: Float = 100f,
 ) : Serializable
 
-enum class PetStates (val state: Int){
-    //CAPITLIZE THESE LATER vvvv
+enum class PetStates (val state: Int) {
     IDLE(0),
     MOVING(1),
     SPOOKED(2),
@@ -38,6 +37,14 @@ enum class PetStates (val state: Int){
     EATING(4),
     SLEEPING(5),
     PETTED(6),
-    BADIDLE(7)
+    BADIDLE(7);
+
+    //Used for converting an integer to an enum
+    companion object {
+        // Returns the matching enum, or defaults to IDLE if the integer isn't found
+        fun fromId(id: Int): PetStates {
+            return entries.find { it.state == id } ?: IDLE
+        }
+    }
 }
 

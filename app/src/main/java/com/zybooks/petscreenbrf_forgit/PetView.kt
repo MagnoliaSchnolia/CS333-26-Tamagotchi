@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -45,35 +46,56 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlin.random.Random
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.res.stringResource
+import androidx.navigation.NavController
 
 //This would be the view
 //The pet data class would be the model
 //Customizing and adding logic to the data class like in GalleryViewModel would be the ViewModel
 
 @Composable
-fun PetScreenVisuals(modifier: Modifier = Modifier) {
+fun PetScreenVisuals(
+    petViewModel: PetViewModel,
+    navController: NavController,
+    modifier: Modifier = Modifier) {
 
     var imageBitmap = ImageBitmap.imageResource(R.drawable.placeholder_pet)
     //Viewmodel of pets
-    val petViewModel: PetViewModel = viewModel()
-    for (pet in petViewModel.OwnedPets) {
+    //val petViewModel: PetViewModel = viewModel()
+
+    for (pet in petViewModel.ownedPetList) {
         if (pet.isSelected == true) {
             imageBitmap = ImageBitmap.imageResource(pet.petImage)
             var selectedPet = pet
         }
     }
 
-    Column(modifier = modifier.padding(16.dp)) {
+    Box(modifier = modifier.fillMaxSize()){//.padding(16.dp)) {
+
+        //Button for getting to lumberScreen
+        val workingPet = petViewModel.getWorkPet()
+        Button(onClick = { navController.navigate("lumber-screen/$workingPet")},
+        modifier = Modifier.padding(16.dp).align(Alignment.TopStart)){
+            Text(text = "<")
+        }
+
+        Button(onClick = { navController.navigate("shop-screen") },
+            modifier = Modifier.padding(16.dp).align(Alignment.TopEnd)){
+            Text(text = ">")
+        }
+
+        PetLogic(petViewModel.selectedPet, imageBitmap)
+
         Text(
             text = "Affection: ${petViewModel.selectedPet.petLove}" +
                     "\nEnergy: ${petViewModel.selectedPet.petEnergy}" +
                     "\nHunger: ${petViewModel.selectedPet.petHunger}" +
-                    "\nThirst: ${petViewModel.selectedPet.petThirst}"
+                    "\nThirst: ${petViewModel.selectedPet.petThirst}",
+            modifier = Modifier.align(Alignment.BottomCenter).offset(0.dp, -50.dp)
         )
 
-        PetCardDropdownMenu(petViewModel)
+        PetCardDropdownMenu(petViewModel, Modifier.align(Alignment.TopCenter))
 
-        PetLogic(petViewModel.selectedPet, imageBitmap)
     }
 }
 
@@ -90,7 +112,7 @@ fun PetCard(petViewModel: PetViewModel, petModel: PetModel, imageBitmap: ImageBi
         Column(modifier = Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            val launcher = rememberLauncherForActivityResult(
+            /*val launcher = rememberLauncherForActivityResult(
                 contract = ActivityResultContracts.StartActivityForResult()
             ) { result ->
                 if (result.resultCode == Activity.RESULT_OK) {
@@ -106,8 +128,8 @@ fun PetCard(petViewModel: PetViewModel, petModel: PetModel, imageBitmap: ImageBi
                         petViewModel.updatePetStats(updatedPet)
                     }
                 }
-            }
-            Text(text = petModel.name)
+            }*/
+            Text(text = stringResource(petModel.name))
             Row(modifier = Modifier.fillMaxWidth()){
 
                 //Image from spritesheet
@@ -126,13 +148,14 @@ fun PetCard(petViewModel: PetViewModel, petModel: PetModel, imageBitmap: ImageBi
                 Text(text = "${(petModel.petLove + petModel.petEnergy + petModel.petHunger + petModel.petThirst) / 4}%")
 
                 Button(onClick = {
-                    petViewModel.workPet(petModel)
-                    val intent = Intent(context, MinePlaceholder::class.java).apply {
+                    petViewModel.setWorkPet(petModel)
+                    /*val intent = Intent(context, MinePlaceholder::class.java).apply {
                         putExtra(MinePlaceholder.EXTRA_PET, petModel)
-                    }
+                    }*/
+
                     // Launch via the launcher instead of context.startActivity
                     //Doing this so that the stats between screens can be updated
-                    launcher.launch(intent)
+                    //launcher.launch(intent)
                 }) {Text(text =  "<" )}
 
                 Button(onClick = {petViewModel.selectPet(petModel)}) {Text(text =  "v" )}
@@ -143,26 +166,30 @@ fun PetCard(petViewModel: PetViewModel, petModel: PetModel, imageBitmap: ImageBi
 
 //Drop down menu for selecting pets and sending pets to work
 @Composable
-fun PetCardDropdownMenu(PetViewModel: PetViewModel) {
+fun PetCardDropdownMenu(PetViewModel: PetViewModel, modifier: Modifier = Modifier) {
+
     var expanded by remember { mutableStateOf(false) }
 
-    Box(modifier = Modifier.padding(16.dp)) {
+    Box(modifier = modifier.padding(16.dp)) {
         // Trigger button
         Button(onClick = { expanded = true }) {
             Text("Select Pets")
         }
-    }
 
-    // Dropdown menu containing Cards
-    DropdownMenu(
-        expanded = expanded,
-        onDismissRequest = { expanded = false },
-        modifier = Modifier.width(250.dp) // Optional: constrain menu width
-    ) {
-        PetViewModel.OwnedPets.forEach { pet ->
-            PetCard(PetViewModel, pet, ImageBitmap.imageResource(pet.petImage))
+        // Dropdown menu containing Cards
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            modifier = Modifier.width(300.dp) // Optional: constrain menu width
+        ) {
+            PetViewModel.ownedPetList.forEach { pet ->
+                PetCard(PetViewModel, pet, ImageBitmap.imageResource(pet.petImage))
+            }
         }
     }
+
+
+
 }
 
 //Composable used for dictating what animation/what should the pet be doing
