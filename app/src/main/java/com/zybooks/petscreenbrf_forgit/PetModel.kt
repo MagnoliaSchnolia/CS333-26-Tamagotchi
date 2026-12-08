@@ -27,7 +27,7 @@ data class PetModel(
     var petEnergy: Float = 100f,
     var petHunger: Float = 100f,
     var petThirst: Float = 100f,
-) : Serializable
+)// : Serializable
 
 enum class PetStates (val state: Int) {
     IDLE(0),

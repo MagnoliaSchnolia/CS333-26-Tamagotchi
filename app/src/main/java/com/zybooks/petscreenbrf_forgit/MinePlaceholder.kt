@@ -36,7 +36,7 @@ import kotlinx.coroutines.delay
 import kotlin.collections.minusAssign
 import kotlin.compareTo
 
-class MinePlaceholder : ComponentActivity() {
+class MinePlaceholder : ComponentActivity() {/*
     companion object {
         const val EXTRA_PET = "com.zybooks.petscreenfinalproject.pet"
     }
@@ -135,4 +135,4 @@ fun MineTimer(pet: PetModel) {
         }
     }
 
-}
+*/}

@@ -11,6 +11,7 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -46,6 +47,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlin.random.Random
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavController
 
@@ -79,13 +81,36 @@ fun PetScreenVisuals(
             Text(text = "<")
         }
 
+        //Water bowl
+        Image(
+            painter = painterResource(R.drawable.water_bowl),
+            contentDescription = "Water Bowl",
+            modifier = Modifier
+                .align(Alignment.CenterStart)
+                .offset(0.dp, -250.dp)
+                .size(100.dp)
+        )
+
+        //Button to get to shop screen
         Button(onClick = { navController.navigate("shop-screen") },
             modifier = Modifier.padding(16.dp).align(Alignment.TopEnd)){
             Text(text = ">")
         }
 
+        //Food bowl
+        Image(
+            painter = painterResource(R.drawable.food_bowl),
+            contentDescription = "Food Bowl",
+            modifier = Modifier
+                .align(Alignment.CenterEnd)
+                .offset(0.dp, 250.dp)
+                .size(100.dp)
+        )
+
+        //Logic for the pet moving around the screen and changing its behaviours
         PetLogic(petViewModel.selectedPet, imageBitmap)
 
+        //Basic stat display
         Text(
             text = "Affection: ${petViewModel.selectedPet.petLove}" +
                     "\nEnergy: ${petViewModel.selectedPet.petEnergy}" +
@@ -94,6 +119,7 @@ fun PetScreenVisuals(
             modifier = Modifier.align(Alignment.BottomCenter).offset(0.dp, -50.dp)
         )
 
+        //Dropdown menu for selecting and assigning pets to work
         PetCardDropdownMenu(petViewModel, Modifier.align(Alignment.TopCenter))
 
     }
@@ -220,6 +246,15 @@ fun FrameTimer(): Int{
         }
     }
     return currentFrame
+}
+
+@Composable
+fun StateTimer() {
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(5000L) // Wait 5 seconds (5000 milliseconds)
+        }
+    }
 }
 
 //Composable used to make the pet walk around the screen.

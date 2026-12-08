@@ -1,6 +1,7 @@
 package com.zybooks.petscreenbrf_forgit
 
 
+import android.R
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
@@ -27,6 +28,7 @@ class Database(private val context: Context) :
 
         initLumberTable(db)
         initPetTable(db)
+        initPlayerTable(db)
         //Brody should create his init functions
     }
 
@@ -37,6 +39,7 @@ class Database(private val context: Context) :
     ) {
         db.execSQL("DROP TABLE IF EXISTS lumber_upgrades")
         db.execSQL("DROP TABLE IF EXISTS pet_table")
+        db.execSQL("DROP TABLE IF EXISTS player_resources")
         //Brody should drop his tables in here
         onCreate(db)
     }
@@ -181,7 +184,9 @@ class Database(private val context: Context) :
             )
             VALUES
                 (0, 'wormholder', 'placeholder_pet', 1, 0, 1, 1, 75, 75, 75, 75),
-                (1, 'purpleholder', 'purpleplaceholder_pet', 0, 0, 1, 0, 100, 100, 100, 100);
+                (1, 'purpleholder', 'purpleplaceholder_pet', 0, 0, 1, 0, 100, 100, 100, 100),
+                (2, 'greenholder', 'greenplaceholder_pet', 0, 0, 0, 0, 100, 100, 100, 100),
+                (3, 'pbnjellyfish', "pbjellyfish_pet", 0, 0, 0, 0, 100, 100, 100, 100);
             """.trimIndent()
         )
     }
@@ -335,5 +340,63 @@ class Database(private val context: Context) :
         cursor.close()
 
         return pets
+    }
+
+    private fun initPlayerTable(db: SQLiteDatabase) {
+
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS player_resources (
+                resource_type STRING PRIMARY KEY,
+                resource_amount INTEGER NOT NULL
+            );
+            """.trimIndent()
+        )
+
+        db.execSQL(
+            """
+            INSERT INTO player_resources
+            (
+                resource_type,
+                resource_amount
+            )
+            VALUES
+                ('Wood', 100),
+                ("Water", 100),
+                ("Food", 100);
+            """.trimIndent()
+        )
+    }
+
+    fun getAllPlayerResources(): MutableMap<String, Int> {//mutableMapOf<String, Int> {
+
+        val resources = mutableMapOf<String, Int>()
+
+        val db = readableDatabase
+
+        val cursor = db.rawQuery(
+            """
+            SELECT *
+            FROM player_resources
+            ORDER BY resource_type
+            """.trimIndent(),
+            null
+        )
+
+        while (cursor.moveToNext()) {
+
+            val resource_amount = cursor.getInt(cursor.getColumnIndexOrThrow("upgrade_text"))
+            val resource_name = cursor.getString(cursor.getColumnIndexOrThrow("effect_amount"))
+
+            resources.put(resource_name, resource_amount)
+
+
+                //  cursor.getInt(cursor.getColumnIndexOrThrow(upgrade_id))
+
+        }
+
+        cursor.close()
+
+        return resources
     }
 }
