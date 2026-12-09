@@ -1,5 +1,4 @@
-package com.zybooks.petscreenbrf_forgit
-
+package com.practice.idlelumberfarm
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
