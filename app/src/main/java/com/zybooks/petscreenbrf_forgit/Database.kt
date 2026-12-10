@@ -1,7 +1,6 @@
 package com.zybooks.petscreenbrf_forgit
 
 
-import android.R
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
@@ -28,8 +27,8 @@ class Database(private val context: Context) :
 
         initLumberTable(db)
         initPetTable(db)
-        initPlayerTable(db)
-        //Brody should create his init functions
+        initShopTable(db)
+
     }
 
     override fun onUpgrade(
@@ -39,8 +38,8 @@ class Database(private val context: Context) :
     ) {
         db.execSQL("DROP TABLE IF EXISTS lumber_upgrades")
         db.execSQL("DROP TABLE IF EXISTS pet_table")
-        db.execSQL("DROP TABLE IF EXISTS player_resources")
-        //Brody should drop his tables in here
+        db.execSQL("DROP TABLE IF EXISTS shop_table")
+
         onCreate(db)
     }
 
@@ -146,7 +145,6 @@ class Database(private val context: Context) :
         return upgrades
     }
 
-    //Brody should create a method per table
     private fun initPetTable(db: SQLiteDatabase) {
         db.execSQL(
             """
@@ -184,9 +182,7 @@ class Database(private val context: Context) :
             )
             VALUES
                 (0, 'wormholder', 'placeholder_pet', 1, 0, 1, 1, 75, 75, 75, 75),
-                (1, 'purpleholder', 'purpleplaceholder_pet', 0, 0, 1, 0, 100, 100, 100, 100),
-                (2, 'greenholder', 'greenplaceholder_pet', 0, 0, 0, 0, 100, 100, 100, 100),
-                (3, 'pbnjellyfish', "pbjellyfish_pet", 0, 0, 0, 0, 100, 100, 100, 100);
+                (1, 'purpleholder', 'purpleplaceholder_pet', 0, 0, 1, 0, 100, 100, 100, 100);
             """.trimIndent()
         )
     }
@@ -342,61 +338,97 @@ class Database(private val context: Context) :
         return pets
     }
 
-    private fun initPlayerTable(db: SQLiteDatabase) {
-
+    private fun initShopTable(db: SQLiteDatabase) {
         db.execSQL(
             """
-            CREATE TABLE IF NOT EXISTS player_resources (
-                resource_type STRING PRIMARY KEY,
-                resource_amount INTEGER NOT NULL
+            CREATE TABLE IF NOT EXISTS shop_table (
+                content_id INTEGER PRIMARY KEY,
+                title TEXT NOT NULL,
+                description TEXT NOT NULL,
+                image_name TEXT NOT NULL,
+                hover_text TEXT NOT NULL,
+                cost INTEGER NOT NULL DEFAULT 0,
+                is_selected INTEGER NOT NULL DEFAULT 0
             );
             """.trimIndent()
         )
 
         db.execSQL(
             """
-            INSERT INTO player_resources
+            INSERT INTO shop_table
             (
-                resource_type,
-                resource_amount
+                content_id,
+                title,
+                description,
+                image_name,
+                hover_text,
+                cost,
+                is_selected
             )
             VALUES
-                ('Wood', 100),
-                ("Water", 100),
-                ("Food", 100);
+                (1, 'water', 'A bottle of water.', 'water', 'Purchase water', 5, 1),
+                (2, 'food', 'A can of food.', 'food', 'Purchase food', 5, 0),
+                (3, 'pet_egg_01', 'A strange looking egg.', 'egg', 'Purchase egg', 50, 0),
+                (4, 'pet_egg_01', 'A pink looking egg.', 'egg', 'Purchase water', 50, 0),
+                (5, 'pet_egg_01', 'A ferious looking egg.', 'egg', 'Purchase water', 50, 0),
+                (6, 'pet_egg_01', 'A normal looking egg.', 'egg', 'Purchase water', 50, 0),
+                (7, 'pet_egg_01', 'A suspicious looking egg.', 'egg', 'Purchase water', 50, 0),
+                (8, 'pet_egg_01', 'A eggious egging egg.', 'egg', 'Purchase water', 50, 0),
+                (9, 'pet_egg_01', 'A fast looking egg.', 'egg', 'Purchase water', 50, 0),
+                (10, 'pet_egg_01', 'An egg.', 'egg', 'Purchase water', 100, 0);
             """.trimIndent()
         )
     }
+    fun getAllShopUpgrades(): List<ShopModelClass> {
 
-    fun getAllPlayerResources(): MutableMap<String, Int> {//mutableMapOf<String, Int> {
-
-        val resources = mutableMapOf<String, Int>()
-
+        val shopItems = mutableListOf<ShopModelClass>()
         val db = readableDatabase
-
         val cursor = db.rawQuery(
             """
             SELECT *
-            FROM player_resources
-            ORDER BY resource_type
+            FROM shop_table
+            ORDER BY content_id
             """.trimIndent(),
             null
         )
 
         while (cursor.moveToNext()) {
 
-            val resource_amount = cursor.getInt(cursor.getColumnIndexOrThrow("upgrade_text"))
-            val resource_name = cursor.getString(cursor.getColumnIndexOrThrow("effect_amount"))
+            val contentId = cursor.getInt(cursor.getColumnIndexOrThrow("content_id"))
+            val titleTag = cursor.getString(cursor.getColumnIndexOrThrow("title"))
+            @Suppress("DiscouragedApi")
+            val title = context.resources.getIdentifier(
+                titleTag,
+                "string",
+                context.packageName
+            )
+            val descriptionTag = cursor.getString(cursor.getColumnIndexOrThrow("description"))
+            @Suppress("DiscouragedApi")
+            val description = context.resources.getIdentifier(
+                descriptionTag,
+                "string",
+                context.packageName
+            )
+            val imageName = cursor.getString(cursor.getColumnIndexOrThrow("image_name"))
+            @Suppress("DiscouragedApi")
+            val imageResourceId = context.resources.getIdentifier(
+                imageName,
+                "drawable",
+                context.packageName
+            )
+            val hoverText = cursor.getString(cursor.getColumnIndexOrThrow("hover_text"))
+            val cost = cursor.getInt(cursor.getColumnIndexOrThrow("cost"))
+            val isSelected = cursor.getInt(cursor.getColumnIndexOrThrow("is_selected"))
 
-            resources.put(resource_name, resource_amount)
-
-
-                //  cursor.getInt(cursor.getColumnIndexOrThrow(upgrade_id))
-
+            shopItems.add(
+                ShopModelClass(
+                    contentId, title, description, imageResourceId ,hoverText, cost, isSelected == 1
+                )
+            )
         }
 
         cursor.close()
 
-        return resources
+        return shopItems
     }
 }
