@@ -40,7 +40,13 @@ fun NavGraphBuilder.navigationGraph(navController: NavController){
     }
 
     composable("shop-screen"){
-        ShopLayout(navController, "Player")
+        val context = LocalContext.current
+        val ShopViewModel: ShopViewModelClass = viewModel{ShopViewModelClass(Database(context))}
+        ShopLayout(ShopViewModel, navController, "Player")
+    }
+
+    composable("options-screen"){
+        OptionsLayout(navController, "Player")
     }
 }
 
