@@ -399,4 +399,98 @@ class Database(private val context: Context) :
 
         return resources
     }
+
+    private fun initShopTable(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS shop_table (
+                content_id INTEGER PRIMARY KEY,
+                title TEXT NOT NULL,
+                description TEXT NOT NULL,
+                image_name TEXT NOT NULL,
+                hover_text TEXT NOT NULL,
+                cost INTEGER NOT NULL DEFAULT 0,
+                is_selected INTEGER NOT NULL DEFAULT 0
+            );
+            """.trimIndent()
+        )
+
+        db.execSQL(
+            """
+            INSERT INTO shop_table
+            (
+                content_id,
+                title,
+                description,
+                image_name,
+                hover_text,
+                cost,
+                is_selected
+            )
+            VALUES
+                (1, 'water', 'A bottle of water.', 'water', 'Purchase water', 5, 1),
+                (2, 'food', 'A can of food.', 'food', 'Purchase food', 5, 0),
+                (3, 'pet_egg_01', 'A strange looking egg.', 'egg', 'Purchase egg', 50, 0),
+                (4, 'pet_egg_02', 'A pink looking egg.', 'egg', 'Purchase egg', 50, 0),
+                (5, 'pet_egg_03', 'A furious looking egg.', 'egg', 'Purchase egg', 50, 0),
+                (6, 'pet_egg_04', 'A normal looking egg.', 'egg', 'Purchase egg', 50, 0),
+                (7, 'pet_egg_05', 'A suspicious looking egg.', 'egg', 'Purchase egg', 50, 0),
+                (8, 'pet_egg_06', 'A eggious egging egg.', 'egg', 'Purchase egg', 50, 0),
+                (9, 'pet_egg_07', 'A fast looking egg.', 'egg', 'Purchase egg', 50, 0),
+                (10, 'pet_egg_08', 'An egg.', 'egg', 'Purchase egg', 100, 0);
+            """.trimIndent()
+        )
+    }
+    fun getAllShopUpgrades(): List<ShopModelClass> {
+
+        val shopItems = mutableListOf<ShopModelClass>()
+        val db = readableDatabase
+        val cursor = db.rawQuery(
+            """
+            SELECT *
+            FROM shop_table
+            ORDER BY content_id
+            """.trimIndent(),
+            null
+        )
+
+        while (cursor.moveToNext()) {
+
+            val contentId = cursor.getInt(cursor.getColumnIndexOrThrow("content_id"))
+            val titleTag = cursor.getString(cursor.getColumnIndexOrThrow("title"))
+            @Suppress("DiscouragedApi")
+            val title = context.resources.getIdentifier(
+                titleTag,
+                "string",
+                context.packageName
+            )
+            val descriptionTag = cursor.getString(cursor.getColumnIndexOrThrow("description"))
+            @Suppress("DiscouragedApi")
+            val description = context.resources.getIdentifier(
+                descriptionTag,
+                "string",
+                context.packageName
+            )
+            val imageName = cursor.getString(cursor.getColumnIndexOrThrow("image_name"))
+            @Suppress("DiscouragedApi")
+            val imageResourceId = context.resources.getIdentifier(
+                imageName,
+                "drawable",
+                context.packageName
+            )
+            val hoverText = cursor.getString(cursor.getColumnIndexOrThrow("hover_text"))
+            val cost = cursor.getInt(cursor.getColumnIndexOrThrow("cost"))
+            val isSelected = cursor.getInt(cursor.getColumnIndexOrThrow("is_selected"))
+
+            shopItems.add(
+                ShopModelClass(
+                    contentId, title, description, imageResourceId ,hoverText, cost, isSelected == 1
+                )
+            )
+        }
+
+        cursor.close()
+
+        return shopItems
+    }
 }

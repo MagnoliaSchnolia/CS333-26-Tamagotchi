@@ -28,6 +28,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
+
 //import com.example.optionsscreen.ui.theme.OptionsScreenTheme
 
 /*class MainActivity : ComponentActivity() {
@@ -48,12 +50,11 @@ import androidx.compose.ui.unit.dp
 }*/
 
 @Composable
-fun OptionsLayout(name: String, modifier: Modifier = Modifier) {
+fun OptionsLayout(navController: NavController, name: String, modifier: Modifier = Modifier) {
 
     var sliderPositionOptionsMaster by remember { mutableStateOf(25f) }
     var sliderPositionOptionsSound by remember { mutableStateOf(25f) }
     var sliderPositionOptionsMusic by remember { mutableStateOf(25f) }
-    var exitFromOptions = 0
     var WipeMemory = 0
 
     Column(
@@ -62,7 +63,7 @@ fun OptionsLayout(name: String, modifier: Modifier = Modifier) {
         Spacer(modifier = Modifier.height(120.dp))
         Row(modifier = Modifier.fillMaxWidth()) {
             Button(
-                onClick = { exitFromOptions = 1 },
+                onClick = { navController.navigate("shop-screen") },
                 shape = AbsoluteCutCornerShape(percent = 50),
                 modifier = Modifier.padding(horizontal = 50.dp),
                 colors = ButtonColors(

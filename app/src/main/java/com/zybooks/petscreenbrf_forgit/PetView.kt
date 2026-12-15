@@ -27,6 +27,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -47,9 +48,12 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlin.random.Random
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavController
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.boundsInRoot
 
 //This would be the view
 //The pet data class would be the model
@@ -59,12 +63,17 @@ import androidx.navigation.NavController
 fun PetScreenVisuals(
     petViewModel: PetViewModel,
     navController: NavController,
-    modifier: Modifier = Modifier) {
+    modifier: Modifier = Modifier
+) {
+
+    //Remembered (sorry) variables for use in collision detection later. Using Rects to track their bounding boxes
+    var petBounds by remember { mutableStateOf(Rect.Zero) }
+    var waterBowlBounds by remember { mutableStateOf(Rect.Zero) }
+    var foodBowlBounds by remember { mutableStateOf(Rect.Zero) }
 
     var imageBitmap = ImageBitmap.imageResource(R.drawable.placeholder_pet)
-    //Viewmodel of pets
-    //val petViewModel: PetViewModel = viewModel()
 
+    //gets the selected pet from ownedpetList, to display and modify their stats
     for (pet in petViewModel.ownedPetList) {
         if (pet.isSelected == true) {
             imageBitmap = ImageBitmap.imageResource(pet.petImage)
@@ -72,12 +81,16 @@ fun PetScreenVisuals(
         }
     }
 
-    Box(modifier = modifier.fillMaxSize()){//.padding(16.dp)) {
+    Box(modifier = modifier.fillMaxSize()) {//.padding(16.dp)) {
 
         //Button for getting to lumberScreen
         val workingPet = petViewModel.getWorkPet()
-        Button(onClick = { navController.navigate("lumber-screen/$workingPet")},
-        modifier = Modifier.padding(16.dp).align(Alignment.TopStart)){
+        Button(
+            onClick = { navController.navigate("lumber-screen/$workingPet") },
+            modifier = Modifier
+                .padding(16.dp)
+                .align(Alignment.TopStart)
+        ) {
             Text(text = "<")
         }
 
@@ -89,15 +102,23 @@ fun PetScreenVisuals(
                 .align(Alignment.CenterStart)
                 .offset(0.dp, -250.dp)
                 .size(100.dp)
+                .onGloballyPositioned { coordinates ->
+                    waterBowlBounds = coordinates.boundsInRoot()
+                }
         )
 
         //Button to get to shop screen
-        Button(onClick = { navController.navigate("shop-screen") },
-            modifier = Modifier.padding(16.dp).align(Alignment.TopEnd)){
+        Button(
+            onClick = { navController.navigate("shop-screen") },
+            modifier = Modifier
+                .padding(16.dp)
+                .align(Alignment.TopEnd)
+        ) {
             Text(text = ">")
         }
 
-        //Food bowl
+        //Food bowl, .onGlobally positioned used to track its boundaries and
+        // if other bounds are intercepting
         Image(
             painter = painterResource(R.drawable.food_bowl),
             contentDescription = "Food Bowl",
@@ -105,10 +126,19 @@ fun PetScreenVisuals(
                 .align(Alignment.CenterEnd)
                 .offset(0.dp, 250.dp)
                 .size(100.dp)
+                .onGloballyPositioned { coordinates ->
+                    foodBowlBounds = coordinates.boundsInRoot()
+                }
         )
 
         //Logic for the pet moving around the screen and changing its behaviours
-        PetLogic(petViewModel.selectedPet, imageBitmap)
+        PetLogic(
+            petViewModel.selectedPet,
+            imageBitmap,
+            onPetPositioned = { newBounds -> petBounds = newBounds })
+
+        //Logic and timer for changing what state the pet is in
+        StateTimer(petViewModel.selectedPet)
 
         //Basic stat display
         Text(
@@ -116,16 +146,44 @@ fun PetScreenVisuals(
                     "\nEnergy: ${petViewModel.selectedPet.petEnergy}" +
                     "\nHunger: ${petViewModel.selectedPet.petHunger}" +
                     "\nThirst: ${petViewModel.selectedPet.petThirst}",
-            modifier = Modifier.align(Alignment.BottomCenter).offset(0.dp, -50.dp)
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .offset(0.dp, -50.dp)
         )
 
         //Dropdown menu for selecting and assigning pets to work
         PetCardDropdownMenu(petViewModel, Modifier.align(Alignment.TopCenter))
 
+
+    }
+    //Logic for collision detection with food and water bowls
+    LaunchedEffect(petBounds, foodBowlBounds, waterBowlBounds) {
+        val isTouchingFood = !petBounds.isEmpty && !foodBowlBounds.isEmpty && petBounds.overlaps(foodBowlBounds)
+        val isTouchingWater = !petBounds.isEmpty && !waterBowlBounds.isEmpty && petBounds.overlaps(waterBowlBounds)
+
+        // Only start the timer loop if the pet is touching a bowl
+        if (isTouchingFood || isTouchingWater) {
+            while (isActive) {
+                //delay(200L) // Tick every 200ms (5 times per second)
+
+                // increase Hunger while touching food bowl
+                if (petBounds.overlaps(foodBowlBounds) && petViewModel.selectedPet.petHunger < 100f) {
+                    petViewModel.selectedPet.petHunger =
+                        (petViewModel.selectedPet.petHunger + 10f).coerceAtMost(100f)
+                }
+
+                // increase Thirst while touching water bowl
+                if (petBounds.overlaps(waterBowlBounds) && petViewModel.selectedPet.petThirst < 100f) {
+                    petViewModel.selectedPet.petThirst =
+                        (petViewModel.selectedPet.petThirst + 10f).coerceAtMost(100f)
+                }
+            }
+        }
     }
 }
 
-//Pet card for use in the dropdown menu
+//Pet card for use in the dropdown menu. Has image, name, button to select pet,
+//And a button to launch the lumber screen and send the pet to work
 @Composable
 fun PetCard(petViewModel: PetViewModel, petModel: PetModel, imageBitmap: ImageBitmap) {
     //context used for opening other activities
@@ -134,8 +192,9 @@ fun PetCard(petViewModel: PetViewModel, petModel: PetModel, imageBitmap: ImageBi
         modifier = Modifier
             .fillMaxSize()
             .padding(16.dp)
-    ){
-        Column(modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             /*val launcher = rememberLauncherForActivityResult(
@@ -156,7 +215,7 @@ fun PetCard(petViewModel: PetViewModel, petModel: PetModel, imageBitmap: ImageBi
                 }
             }*/
             Text(text = stringResource(petModel.name))
-            Row(modifier = Modifier.fillMaxWidth()){
+            Row(modifier = Modifier.fillMaxWidth()) {
 
                 //Image from spritesheet
                 Canvas(modifier = Modifier.size(75.dp)) {
@@ -182,9 +241,9 @@ fun PetCard(petViewModel: PetViewModel, petModel: PetModel, imageBitmap: ImageBi
                     // Launch via the launcher instead of context.startActivity
                     //Doing this so that the stats between screens can be updated
                     //launcher.launch(intent)
-                }) {Text(text =  "<" )}
+                }) { Text(text = "<") }
 
-                Button(onClick = {petViewModel.selectPet(petModel)}) {Text(text =  "v" )}
+                Button(onClick = { petViewModel.selectPet(petModel) }) { Text(text = "v") }
             }
         }
     }
@@ -215,17 +274,21 @@ fun PetCardDropdownMenu(PetViewModel: PetViewModel, modifier: Modifier = Modifie
     }
 
 
-
 }
 
 //Composable used for dictating what animation/what should the pet be doing
 //See PetModel.kt for breakdown of petState
 @Composable
-fun PetLogic(petModel: PetModel, imageBitmap: ImageBitmap){
-    when (petModel.petState){
-        PetStates.IDLE, PetStates.BADIDLE -> PetIdle(petModel, imageBitmap)
-        PetStates.MOVING, PetStates.SPOOKED, PetStates.SPOOKEDMOVING -> PetMove(petModel, imageBitmap)
-        else -> {}
+fun PetLogic(petModel: PetModel, imageBitmap: ImageBitmap, onPetPositioned: (Rect) -> Unit) {
+    when (petModel.petState) {
+        PetStates.IDLE, PetStates.BADIDLE -> PetIdle(petModel, imageBitmap, onPetPositioned)
+        PetStates.MOVING, PetStates.SPOOKED, PetStates.SPOOKEDMOVING -> PetMove(
+            petModel,
+            imageBitmap,
+            onPetPositioned
+        )
+
+        else -> PetIdle(petModel, imageBitmap, onPetPositioned)
     }
 }
 
@@ -233,12 +296,12 @@ fun PetLogic(petModel: PetModel, imageBitmap: ImageBitmap){
 //This could definitely be made to be better but it works for the scope of this project
 //Where every animation is two frames max lol
 @Composable
-fun FrameTimer(): Int{
+fun FrameTimer(): Int {
     var currentFrame by remember { mutableIntStateOf(0) }
     LaunchedEffect(Unit) {
         while (true) {
             delay(1000L) // Wait 1 second (1000 milliseconds)
-            if (currentFrame == 0){
+            if (currentFrame == 0) {
                 currentFrame = 1
             } else {
                 currentFrame = 0
@@ -248,11 +311,19 @@ fun FrameTimer(): Int{
     return currentFrame
 }
 
+//Timer for use in changing the pet's state and passively lowering their stats over time
 @Composable
-fun StateTimer() {
+fun StateTimer(petModel: PetModel) {
     LaunchedEffect(Unit) {
         while (true) {
             delay(5000L) // Wait 5 seconds (5000 milliseconds)
+            petModel.petLove = petModel.petLove -1f.coerceAtLeast(0f)
+            petModel.petEnergy = petModel.petEnergy -1f.coerceAtLeast(0f)
+            petModel.petHunger = petModel.petHunger -1f.coerceAtLeast(0f)
+            petModel.petThirst = petModel.petThirst -1f.coerceAtLeast(0f)
+            if (petModel.petHunger <= 40.0f) {
+                petModel.petState = PetStates.EATING
+            }
         }
     }
 }
@@ -260,7 +331,7 @@ fun StateTimer() {
 //Composable used to make the pet walk around the screen.
 //Pet will go towards food and water bowls if stats are low
 @Composable
-fun PetMove(petModel: PetModel, imageBitmap: ImageBitmap, ) {
+fun PetMove(petModel: PetModel, imageBitmap: ImageBitmap, onPetPositioned: (Rect) -> Unit) {
     val currentFrame = FrameTimer()
 
     val screenWidth = LocalWindowInfo.current.containerSize.width.toFloat()
@@ -291,21 +362,27 @@ fun PetMove(petModel: PetModel, imageBitmap: ImageBitmap, ) {
     }
 
     //Image display, changes when animating
-    Canvas(modifier = Modifier
-        .size(130.dp)
-        .graphicsLayer{
-            translationX = petPosition.value.x
-            translationY = petPosition.value.y}
-
+    Canvas(
+        modifier = Modifier
+            .size(130.dp)
+            .graphicsLayer {
+                translationX = petPosition.value.x
+                translationY = petPosition.value.y
+            }
+            .onGloballyPositioned { coordinates ->
+                onPetPositioned(coordinates.boundsInRoot())
+            }
     ) {
         drawImage(
             image = imageBitmap,
             // Where to start cropping on the original image (in pixels)
             srcOffset =
                 //Swaps between idle1 and idle2 if state is 0
-                if (currentFrame == 0){
+                if (currentFrame == 0) {
                     IntOffset(400, 0)
-                } else {IntOffset(600, 0)},
+                } else {
+                    IntOffset(600, 0)
+                },
             // How much of the original image to take (in pixels)
             srcSize = IntSize(200, 200),
             // Scale the cropped piece to fill the Canvas
@@ -318,7 +395,8 @@ fun PetMove(petModel: PetModel, imageBitmap: ImageBitmap, ) {
 @Composable
 fun PetIdle(
     petModel: PetModel,
-    imageBitmap: ImageBitmap
+    imageBitmap: ImageBitmap,
+    onPetPositioned: (Rect) -> Unit
 ) {
     val currentFrame = FrameTimer()
     Canvas(modifier = Modifier.size(130.dp)) {
@@ -326,16 +404,20 @@ fun PetIdle(
             image = imageBitmap,
             // Where to start cropping on the original image (in pixels)
             srcOffset =
-                if (petModel.petState == PetStates.IDLE){
+                if (petModel.petState == PetStates.IDLE) {
                     //Swaps between idle1 and idle2 if state is 0
-                    if (currentFrame == 0){
+                    if (currentFrame == 0) {
                         IntOffset(0, 0)
-                    } else {IntOffset(200, 0)}}
-                else {
+                    } else {
+                        IntOffset(200, 0)
+                    }
+                } else {
                     //swaps between badidle1 and badidle2 if state isn't 0
-                    if (currentFrame == 0){
+                    if (currentFrame == 0) {
                         IntOffset(400, 200)
-                    } else {IntOffset(600, 200)}
+                    } else {
+                        IntOffset(600, 200)
+                    }
                 },
             // How much of the original image to take (in pixels)
             srcSize = IntSize(200, 200),
