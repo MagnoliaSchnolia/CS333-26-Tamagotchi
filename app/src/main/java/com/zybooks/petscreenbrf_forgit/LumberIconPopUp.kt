@@ -1,5 +1,4 @@
-package com.zybooks.petscreenbrf_forgit
-
+package com.practice.idlelumberfarm
 
 import android.content.Context
 import androidx.activity.ComponentActivity
@@ -95,10 +94,12 @@ fun LumberIconScreen(lumberIcon: Int, description: Int, lumberTypeOfUpgrade: Str
                     text = lumberTypeOfUpgrade,
                     style = MaterialTheme.typography.bodyMedium,
 
-                    )
+                )
             }
         }
     }
 
 
 }
+
+

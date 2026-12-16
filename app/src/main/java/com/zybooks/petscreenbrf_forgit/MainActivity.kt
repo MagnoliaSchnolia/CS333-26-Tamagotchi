@@ -1,4 +1,4 @@
-package com.zybooks.petscreenbrf_forgit
+package com.practice.idlelumberfarm
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -13,52 +13,33 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import com.zybooks.petscreenbrf_forgit.ui.theme.PetScreenBRF_forGitTheme
-
+import com.practice.idlelumberfarm.ui.theme.IdleLumberFarmTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            PetScreenBRF_forGitTheme() {
-                //One database for the whole app
-                val database = Database(this)
 
-               // Scaffold(modifier = Modifier.fillMaxSize()) {//innerPadding ->
-                    Surface(
-                        modifier = Modifier.fillMaxSize(),
-                        color = MaterialTheme.colorScheme.background
-                    ) {
-                        NavGraph()
-                    }
-                    //PetScreenVisuals(modifier = Modifier.padding(innerPadding))
-                //}
+            //One database for the whole app
+            //val database = Database(this)
+
+            //Create all viewmodels
+            //val lumberViewModel = LumberViewModelClass(database)
+
+            //changed to call application instead of the database
+            val lumberViewModel = LumberViewModelClass(application)
 
 
-                //Create all viewmodels
-                // val lumberViewModel = LumberViewModelClass(database)
-
-
-                /*val lumberViewModel = LumberViewModelClass(database)
-
-                Surface(
-                        modifier = Modifier.fillMaxSize(),
-                color = MaterialTheme.colorScheme.background
-                ) {
-                FarmingAppScreen(lumberViewModel)
-                }*/
+            IdleLumberFarmTheme {
+              Surface(
+                  modifier = Modifier.fillMaxSize(),
+                  color = MaterialTheme.colorScheme.background
+              ) {
+                  FarmingAppScreen(lumberViewModel)
+              }
             }
         }
     }
 }
 
-
-
-/*@Preview(showBackground = true)
-@Composable
-fun ScreenPreview() {
-    PetScreenBRF_forGitTheme {
-        PetScreenVisuals()
-    }
-}*/

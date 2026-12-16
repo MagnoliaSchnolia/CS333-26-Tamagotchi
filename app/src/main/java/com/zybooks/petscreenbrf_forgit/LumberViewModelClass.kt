@@ -1,29 +1,57 @@
-package com.zybooks.petscreenbrf_forgit
+package com.practice.idlelumberfarm
 
+import android.app.Application
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+class LumberViewModelClass(application: Application) : AndroidViewModel(application) {
 
-class LumberViewModelClass(private val database: Database): ViewModel() {
+    //instantiate your SQLite database helper
+    private val database = Database(application)
 
-    //val lumber_upgrades = database.getAllLumberUpgrades()
+    //compose state holding your upgrades list
+    private var lumber_upgrades by mutableStateOf<List<LumberModelClass>>(emptyList())
+    val upgrades: List<LumberModelClass> get() = lumber_upgrades
 
-    //private val _upgrades = MutableStateFlow<List<LumberModelClass>>(emptyList())
-    // private val _upgrades by mutableStateOf(emptyList<LumberModelClass>())
-    private var _upgrades by mutableStateOf<List<LumberModelClass>>(emptyList())
-
-
-    val upgrades: List<LumberModelClass> get() = _upgrades
+    //helper property that gets selected upgrade from the list
+    val selectedUpgrade: LumberModelClass?
+        get() = upgrades.find { it.isSelected }
 
     init {
-        _upgrades = database.getAllLumberUpgrades()
+        //load upgrades from the database when ViewModel starts
+        lumber_upgrades = database.getAllLumberUpgrades()
+    }
+
+    //called when the user selects an upgrade in the UI
+    fun selectUpgrade(selectedUpgrade: LumberModelClass) {
+        //update the database (`is_selected = 1`)
+        database.updateSelection(selectedUpgrade.upgradeId, true)
+
+        //refresh the list from the database so the UI updates immediately
+        lumber_upgrades = database.getAllLumberUpgrades()
+    }
+}
+/*
+class LumberViewModelClass(private val database: Database): ViewModel() {
+//class LumberViewModelClass(application: Application) : AndroidViewModel(application) {
+
+    private var lumber_upgrades by mutableStateOf<List<LumberModelClass>>(emptyList())
+
+
+    val upgrades: List<LumberModelClass> get() = lumber_upgrades
+
+    init {
+        lumber_upgrades =database.getAllLumberUpgrades()
 
     }
 }
+
+ */
 /*
     //Initialize state using the database
     //private val _lumberModelClass = MutableStateFlow(Database.woodCuttingUpgrades())
@@ -48,4 +76,5 @@ class LumberViewModelClass(private val database: Database): ViewModel() {
 
 
  */
+
 
