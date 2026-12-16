@@ -75,9 +75,9 @@ fun PetScreenVisuals(
 
     //gets the selected pet from ownedpetList, to display and modify their stats
     for (pet in petViewModel.ownedPetList) {
-        if (pet.isSelected == true) {
-            imageBitmap = ImageBitmap.imageResource(pet.petImage)
-            var selectedPet = pet
+        if (pet.isSelected) {
+            val imageRes = if (pet.petImage != 0) pet.petImage else R.drawable.placeholder_pet
+            imageBitmap = ImageBitmap.imageResource(imageRes)
         }
     }
 
@@ -164,7 +164,7 @@ fun PetScreenVisuals(
         // Only start the timer loop if the pet is touching a bowl
         if (isTouchingFood || isTouchingWater) {
             while (isActive) {
-                //delay(200L) // Tick every 200ms (5 times per second)
+                delay(200L) // Tick every 200ms (5 times per second)
 
                 // increase Hunger while touching food bowl
                 if (petBounds.overlaps(foodBowlBounds) && petViewModel.selectedPet.petHunger < 100f) {
@@ -214,7 +214,8 @@ fun PetCard(petViewModel: PetViewModel, petModel: PetModel, imageBitmap: ImageBi
                     }
                 }
             }*/
-            Text(text = stringResource(petModel.name))
+            val petNameRes = if (petModel.name != 0) petModel.name else R.string.wormholder
+            Text(text = stringResource(petNameRes))
             Row(modifier = Modifier.fillMaxWidth()) {
 
                 //Image from spritesheet
@@ -268,7 +269,8 @@ fun PetCardDropdownMenu(PetViewModel: PetViewModel, modifier: Modifier = Modifie
             modifier = Modifier.width(300.dp) // Optional: constrain menu width
         ) {
             PetViewModel.ownedPetList.forEach { pet ->
-                PetCard(PetViewModel, pet, ImageBitmap.imageResource(pet.petImage))
+                val imageRes = if (pet.petImage != 0) pet.petImage else R.drawable.placeholder_pet
+                PetCard(PetViewModel, pet, ImageBitmap.imageResource(imageRes))
             }
         }
     }

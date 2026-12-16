@@ -7,12 +7,11 @@ import androidx.lifecycle.ViewModel
 
 class ShopViewModelClass(private val database: Database): ViewModel() {
 
-    private var _upgrades by mutableStateOf<List<ShopModelClass>>(emptyList())
+    private var _purchases by mutableStateOf<List<ShopModelClass>>(emptyList())
 
-    val upgrades: List<ShopModelClass> get() = _upgrades
+    val purchases: List<ShopModelClass> get() = _purchases
 
     init {
-        _upgrades = database.getAllShopUpgrades()
-
+        _purchases = database.getAllShopUpgrades()
     }
 }
