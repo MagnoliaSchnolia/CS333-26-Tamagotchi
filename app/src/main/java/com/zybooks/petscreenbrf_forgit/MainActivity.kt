@@ -1,4 +1,4 @@
-package com.practice.idlelumberfarm
+package com.zybooks.petscreenbrf_forgit
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -13,7 +13,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import com.practice.idlelumberfarm.ui.theme.IdleLumberFarmTheme
+import com.zybooks.petscreenbrf_forgit.Database
+import com.zybooks.petscreenbrf_forgit.NavGraph
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -21,25 +22,17 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
 
-            //One database for the whole app
-            //val database = Database(this)
+            val database = Database(this)
 
-            //Create all viewmodels
-            //val lumberViewModel = LumberViewModelClass(database)
-
-            //changed to call application instead of the database
-            val lumberViewModel = LumberViewModelClass(application)
-
-
-            IdleLumberFarmTheme {
-              Surface(
-                  modifier = Modifier.fillMaxSize(),
-                  color = MaterialTheme.colorScheme.background
-              ) {
-                  FarmingAppScreen(lumberViewModel)
-              }
+            // Scaffold(modifier = Modifier.fillMaxSize()) {//innerPadding ->
+            Surface(
+                modifier = Modifier.fillMaxSize(),
+                color = MaterialTheme.colorScheme.background
+            ) {
+                NavGraph()
             }
         }
     }
 }
+
 

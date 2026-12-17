@@ -1,4 +1,4 @@
-package com.practice.idlelumberfarm
+package com.zybooks.petscreenbrf_forgit
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.IconButton
@@ -35,25 +36,45 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-
-
+import androidx.navigation.NavController
 
 
 @Composable
-fun FarmingAppScreen(lumberViewModel: LumberViewModelClass) {
+fun FarmingAppScreen(lumberViewModel: LumberViewModelClass, navController: NavController, workingPetID: Int?) {
     //Collect the state from your ViewModel so the UI reacts to change automatically
     //Takes from ViewModel that takes information from the DataBase to access continue additions
 
 
 
     Box(modifier = Modifier.fillMaxSize()) {
+
+
         FarmingScreenTop(
             farmingscreentop = lumberViewModel.upgrades,
             lumberViewModel = lumberViewModel, //changed, passes the viewmodel to show is_selected
             modifier = Modifier
-                .align(Alignment.TopStart)
+                .align(Alignment.TopCenter)
                 .padding(16.dp)
         )
+        //Button to get to shop screen
+        Button( onClick = { navController.navigate("shop-screen") },
+            modifier = Modifier
+                .padding(16.dp)
+                .align(Alignment.TopStart)
+        ) {
+            Text(text = "<")
+        }
+
+        //Button to get to pet screen
+        Button( onClick = { navController.navigate("pet-screen") },
+            modifier = Modifier
+                .padding(16.dp)
+                .align(Alignment.TopEnd)
+
+        ) {
+            Text(text = ">")
+        }
+
         FarmingScreenBottom(
             farmingscreenbottom = lumberViewModel.upgrades,
             lumberViewModel = lumberViewModel, //changed, passes the viewmodel to show is_selected
@@ -77,39 +98,45 @@ fun FarmingScreenTop(farmingscreentop: List<LumberModelClass>, lumberViewModel: 
         modifier = modifier
             .width(500.dp)
     ) {
-        Surface(
-            modifier = Modifier
-                .width(1000.dp)
-                .padding(60.dp),
-            shadowElevation = 10.dp,
-            color = Color.White
-        )
-        {
-            Column(
-                modifier = Modifier.padding(16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
 
-                Text(
-                    text = stringResource(R.string.app_name),
-                    style = MaterialTheme.typography.headlineLarge,
-                    textAlign = TextAlign.Center
-                )
-                if (currentUpgrade != null) {
-                    Spacer(modifier = Modifier.height(8.dp))
+            Surface(
+                modifier = Modifier
+                    .width(1000.dp)
+                    .padding(20.dp),
+                shadowElevation = 10.dp,
+                color = Color.White
+            )
+            {
+
+
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+
                     Text(
-                        text = "Selected: ${stringResource(currentUpgrade.stringResourceId)} " +
-                                "(${currentUpgrade.upgradeText})",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Color.DarkGray,
+                        text = stringResource(R.string.app_name),
+                        style = MaterialTheme.typography.headlineLarge,
                         textAlign = TextAlign.Center
                     )
+                    if (currentUpgrade != null) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = "Selected: ${stringResource(currentUpgrade.stringResourceId)} " +
+                                    "(${currentUpgrade.upgradeText})",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Color.DarkGray,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+
                 }
+
 
             }
         }
-    }
 }
+
 
 
 

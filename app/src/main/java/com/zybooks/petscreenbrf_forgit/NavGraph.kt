@@ -33,7 +33,7 @@ fun NavGraphBuilder.navigationGraph(navController: NavController){
 
     composable("lumber-screen/{workingPet}"){
         val context = LocalContext.current
-        val lumberViewModel: LumberViewModelClass = viewModel{LumberViewModelClass(Database(context))}
+        val lumberViewModel: LumberViewModelClass = viewModel()//{LumberViewModelClass(Database(context))}
         val workingPetID = it.arguments?.getInt("workingPet")
         FarmingAppScreen(lumberViewModel, navController, workingPetID)
     }

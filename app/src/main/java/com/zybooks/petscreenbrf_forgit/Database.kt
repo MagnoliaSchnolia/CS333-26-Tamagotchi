@@ -4,7 +4,8 @@ package com.zybooks.petscreenbrf_forgit
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
-
+import androidx.core.content.res.TypedArrayUtils.getResourceId
+import androidx.annotation.Nullable
 
 /*fun LoadPetItems() : List<PetModel> {
     return listOf(
@@ -85,6 +86,7 @@ class Database(private val context: Context) :
         )
     }
 
+
     fun getAllLumberUpgrades(): List<LumberModelClass> {
 
         val upgrades = mutableListOf<LumberModelClass>()
@@ -143,6 +145,21 @@ class Database(private val context: Context) :
 
         return upgrades
     }
+
+    //changed //pushes the value of what axe is selected to the database
+    fun updateSelection(upgradeId: Int, isSelected: Boolean) {
+        val db = writableDatabase
+        // Optional: If only one upgrade can be selected at a time, reset all to 0 first:
+        db.execSQL("UPDATE lumber_upgrades SET is_selected = 0")
+
+        // Set the chosen upgrade's is_selected value
+        val value = if (isSelected) 1 else 0
+        db.execSQL(
+            "UPDATE lumber_upgrades SET is_selected = ? WHERE upgrade_id = ?",
+            arrayOf(value, upgradeId)
+        )
+    }
+
 
     private fun initPetTable(db: SQLiteDatabase) {
         db.execSQL(
@@ -380,6 +397,7 @@ class Database(private val context: Context) :
             """.trimIndent()
         )
     }
+
     fun getAllShopUpgrades(): List<ShopModelClass> {
 
         val shopItems = mutableListOf<ShopModelClass>()
@@ -397,6 +415,7 @@ class Database(private val context: Context) :
 
             val contentId = cursor.getInt(cursor.getColumnIndexOrThrow("content_id"))
             val titleTag = cursor.getString(cursor.getColumnIndexOrThrow("title"))
+
             @Suppress("DiscouragedApi")
             val title = context.resources.getIdentifier(
                 titleTag,
@@ -404,6 +423,7 @@ class Database(private val context: Context) :
                 context.packageName
             )
             val descriptionTag = cursor.getString(cursor.getColumnIndexOrThrow("description"))
+
             @Suppress("DiscouragedApi")
             val description = context.resources.getIdentifier(
                 descriptionTag,
@@ -411,6 +431,7 @@ class Database(private val context: Context) :
                 context.packageName
             )
             val imageName = cursor.getString(cursor.getColumnIndexOrThrow("image_name"))
+
             @Suppress("DiscouragedApi")
             val imageResourceId = context.resources.getIdentifier(
                 imageName,
@@ -423,7 +444,7 @@ class Database(private val context: Context) :
 
             shopItems.add(
                 ShopModelClass(
-                    contentId, title, description, imageResourceId ,hoverText, cost, isSelected == 1
+                    contentId, title, description, imageResourceId, hoverText, cost, isSelected == 1
                 )
             )
         }
@@ -432,4 +453,6 @@ class Database(private val context: Context) :
 
         return shopItems
     }
+
+
 }
