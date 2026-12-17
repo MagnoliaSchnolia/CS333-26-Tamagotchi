@@ -25,26 +25,35 @@ class PetViewModel(private val database: Database) : ViewModel() {
         addAll(database.getOwnedPets())
     }
 
-    
-    var selectedPet by mutableStateOf(
-        ownedPetList.find { it.isSelected } ?: ownedPetList[0]//PetModel(0, "Wormholder", R.drawable.placeholder_pet, true, false, PetStates.moving, 75f, 75f, 75f, 75f)
-    )
-        private set
 
-
+    // Always gets the current selected pet directly from ownedPetList
+    val selectedPet: PetModel
+        get() = ownedPetList.find { it.isSelectedPet } ?: ownedPetList.firstOrNull() ?: PetModel(0, 0, 0, true, false)
 
     fun selectPet(pet: PetModel) {
-        ownedPetList.forEach { it.isSelected = false }
-        pet.isSelected = true
-        pet.isWorking = false
-        selectedPet = pet // Reassigning notifies Compose to recompose!
+        ownedPetList.forEachIndexed { index, item ->
+            ownedPetList[index] = item.copy(
+                isSelectedPet = (item.typeOfPet == pet.typeOfPet),
+                isWorking = if (item.typeOfPet == pet.typeOfPet) false else item.isWorking
+            )
+        }
+    }
+
+    fun updatePetStats(typeOfPet: Int, transform: (PetModel) -> PetModel) {
+        val index = ownedPetList.indexOfFirst { it.typeOfPet == typeOfPet }
+        if (index != -1) {
+            ownedPetList[index] = transform(ownedPetList[index])
+        }
     }
 
 
     fun setWorkPet(pet: PetModel) {
-        ownedPetList.forEach { it.isWorking = false }
-        pet.isWorking = true
-        pet.isSelected = false
+        ownedPetList.forEachIndexed { index, item ->
+            ownedPetList[index] = item.copy(
+                isWorking = (item.typeOfPet == pet.typeOfPet),
+                isSelectedPet = if (item.typeOfPet == pet.typeOfPet) false else item.isSelectedPet
+            )
+        }
     }
 
     fun getWorkPet(): Int? {
@@ -52,21 +61,5 @@ class PetViewModel(private val database: Database) : ViewModel() {
         return workingPet?.typeOfPet ?: -1
     }
 
-
-
-    fun updatePetStats(updatedPet: PetModel) {
-        val index = ownedPetList.indexOfFirst { it.typeOfPet == updatedPet.typeOfPet }
-
-        if (index != -1) {
-            // Create a new copy of the updated pet
-            val newPet = updatedPet.copy()
-            ownedPetList[index] = newPet
-
-            // Reassign selectedPet to trigger UI recomposition on the main screen
-            if (selectedPet.typeOfPet == newPet.typeOfPet) {
-                selectedPet = newPet
-            }
-        }
-    }
 }
 

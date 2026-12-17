@@ -10,5 +10,5 @@ data class ShopModelClass (
     @DrawableRes val imageResourceId: Int,
     val hoverText: String,
     val cost: Int,
-    val isSelected: Boolean
+    val isSelectedShop: Boolean
 )

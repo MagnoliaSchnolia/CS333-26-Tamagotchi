@@ -7,14 +7,6 @@ import android.database.sqlite.SQLiteOpenHelper
 import androidx.core.content.res.TypedArrayUtils.getResourceId
 import androidx.annotation.Nullable
 
-/*fun LoadPetItems() : List<PetModel> {
-    return listOf(
-        PetModel(0, "Wormholder", R.drawable.placeholder_pet, true, false, true, PetStates.MOVING),
-        PetModel(1, "Purpleholder", R.drawable.purpleplaceholder_pet, false, false, true, PetStates.IDLE)
-
-    )
-}*/
-
 class Database(private val context: Context) :
     SQLiteOpenHelper(
         context,
@@ -129,12 +121,12 @@ class Database(private val context: Context) :
             val upgradeText = cursor.getString(cursor.getColumnIndexOrThrow("upgrade_text"))
             val effectAmount = cursor.getInt(cursor.getColumnIndexOrThrow("effect_amount"))
             val cost = cursor.getInt(cursor.getColumnIndexOrThrow("cost"))
-            val isSelected = cursor.getInt(cursor.getColumnIndexOrThrow("is_selected"))
+            val isSelectedAxe = cursor.getInt(cursor.getColumnIndexOrThrow("is_selected"))
 
             upgrades.add(
                 LumberModelClass(
                     upgradeId, stringResourceId, imageResourceId, upgradeText,
-                    effectAmount, cost, isSelected == 1
+                    effectAmount, cost, isSelectedAxe == 1
                 )
 
                 //  cursor.getInt(cursor.getColumnIndexOrThrow(upgrade_id))
@@ -147,13 +139,13 @@ class Database(private val context: Context) :
     }
 
     //changed //pushes the value of what axe is selected to the database
-    fun updateSelection(upgradeId: Int, isSelected: Boolean) {
+    fun updateSelection(upgradeId: Int, isSelectedAxe: Boolean) {
         val db = writableDatabase
         // Optional: If only one upgrade can be selected at a time, reset all to 0 first:
         db.execSQL("UPDATE lumber_upgrades SET is_selected = 0")
 
         // Set the chosen upgrade's is_selected value
-        val value = if (isSelected) 1 else 0
+        val value = if (isSelectedAxe) 1 else 0
         db.execSQL(
             "UPDATE lumber_upgrades SET is_selected = ? WHERE upgrade_id = ?",
             arrayOf(value, upgradeId)
@@ -168,7 +160,7 @@ class Database(private val context: Context) :
                     typeOfPet INTEGER PRIMARY KEY,
                     name TEXT NOT NULL,
                     petImageName TEXT NOT NULL,
-                    isSelected INTEGER NOT NULL,
+                    isSelectedPet INTEGER NOT NULL,
                     isWorking INTEGER NOT NULL DEFAULT 0,
                     isOwned INTEGER NOT NULL DEFAULT 1,
                     petState INTEGER NOT NULL DEFAULT 0,
@@ -187,7 +179,7 @@ class Database(private val context: Context) :
                 typeOfPet,
                 name,
                 petImageName,
-                isSelected,
+                isSelectedPet,
                 isWorking,
                 isOwned,
                 petState,
@@ -243,8 +235,8 @@ class Database(private val context: Context) :
                 context.packageName
             )
 
-            val isSelected = cursor.getInt(cursor.getColumnIndexOrThrow("isSelected"))
-            val isSelectedBool: Boolean = (isSelected == 1)
+            val isSelectedPet = cursor.getInt(cursor.getColumnIndexOrThrow("isSelectedPet"))
+            val isSelectedBool: Boolean = (isSelectedPet == 1)
             val isWorking = cursor.getInt(cursor.getColumnIndexOrThrow("isWorking"))
             val isWorkingBool: Boolean = (isWorking == 1)
             val isOwned = cursor.getInt(cursor.getColumnIndexOrThrow("isOwned"))
@@ -319,8 +311,8 @@ class Database(private val context: Context) :
                 context.packageName
             )
 
-            val isSelected = cursor.getInt(cursor.getColumnIndexOrThrow("isSelected"))
-            val isSelectedBool: Boolean = (isSelected == 1)
+            val isSelectedPet = cursor.getInt(cursor.getColumnIndexOrThrow("isSelectedPet"))
+            val isSelectedBool: Boolean = (isSelectedPet == 1)
             val isWorking = cursor.getInt(cursor.getColumnIndexOrThrow("isWorking"))
             val isWorkingBool: Boolean = (isWorking == 1)
             val isOwned = cursor.getInt(cursor.getColumnIndexOrThrow("isOwned"))
@@ -440,11 +432,11 @@ class Database(private val context: Context) :
             )
             val hoverText = cursor.getString(cursor.getColumnIndexOrThrow("hover_text"))
             val cost = cursor.getInt(cursor.getColumnIndexOrThrow("cost"))
-            val isSelected = cursor.getInt(cursor.getColumnIndexOrThrow("is_selected"))
+            val isSelectedShop = cursor.getInt(cursor.getColumnIndexOrThrow("is_selected"))
 
             shopItems.add(
                 ShopModelClass(
-                    contentId, title, description, imageResourceId, hoverText, cost, isSelected == 1
+                    contentId, title, description, imageResourceId, hoverText, cost, isSelectedShop == 1
                 )
             )
         }

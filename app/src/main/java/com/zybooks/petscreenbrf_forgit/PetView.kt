@@ -75,7 +75,7 @@ fun PetScreenVisuals(
 
     //gets the selected pet from ownedpetList, to display and modify their stats
     for (pet in petViewModel.ownedPetList) {
-        if (pet.isSelected) {
+        if (pet.isSelectedPet) {
             val imageRes = if (pet.petImage != 0) pet.petImage else R.drawable.placeholder_pet
             imageBitmap = ImageBitmap.imageResource(imageRes)
         }
@@ -138,7 +138,7 @@ fun PetScreenVisuals(
             onPetPositioned = { newBounds -> petBounds = newBounds })
 
         //Logic and timer for changing what state the pet is in
-        StateTimer(petViewModel.selectedPet)
+        StateTimer(petViewModel.selectedPet, petViewModel)
 
         //Basic stat display
         Text(
@@ -156,6 +156,7 @@ fun PetScreenVisuals(
 
 
     }
+
     //Logic for collision detection with food and water bowls
     LaunchedEffect(petBounds, foodBowlBounds, waterBowlBounds) {
         val isTouchingFood = !petBounds.isEmpty && !foodBowlBounds.isEmpty && petBounds.overlaps(foodBowlBounds)
@@ -168,14 +169,16 @@ fun PetScreenVisuals(
 
                 // increase Hunger while touching food bowl
                 if (petBounds.overlaps(foodBowlBounds) && petViewModel.selectedPet.petHunger < 100f) {
-                    petViewModel.selectedPet.petHunger =
-                        (petViewModel.selectedPet.petHunger + 10f).coerceAtMost(100f)
+                    petViewModel.updatePetStats(petViewModel.selectedPet.typeOfPet) { pet ->
+                        pet.copy(petHunger = (pet.petHunger + 10f).coerceAtMost(100f))
+                    }
                 }
 
                 // increase Thirst while touching water bowl
                 if (petBounds.overlaps(waterBowlBounds) && petViewModel.selectedPet.petThirst < 100f) {
-                    petViewModel.selectedPet.petThirst =
-                        (petViewModel.selectedPet.petThirst + 10f).coerceAtMost(100f)
+                    petViewModel.updatePetStats(petViewModel.selectedPet.typeOfPet) { pet ->
+                        pet.copy(petThirst = (pet.petThirst + 10f).coerceAtMost(100f))
+                    }
                 }
             }
         }
@@ -315,16 +318,20 @@ fun FrameTimer(): Int {
 
 //Timer for use in changing the pet's state and passively lowering their stats over time
 @Composable
-fun StateTimer(petModel: PetModel) {
-    LaunchedEffect(Unit) {
+fun StateTimer(petModel: PetModel, petViewModel: PetViewModel) {
+    LaunchedEffect(petModel) {
         while (true) {
             delay(5000L) // Wait 5 seconds (5000 milliseconds)
-            petModel.petLove = petModel.petLove -1f.coerceAtLeast(0f)
-            petModel.petEnergy = petModel.petEnergy -1f.coerceAtLeast(0f)
-            petModel.petHunger = petModel.petHunger -1f.coerceAtLeast(0f)
-            petModel.petThirst = petModel.petThirst -1f.coerceAtLeast(0f)
-            if (petModel.petHunger <= 40.0f) {
-                petModel.petState = PetStates.EATING
+            //Have to copy the stats in order to update the stat displays when selectedPet is changed
+            petViewModel.updatePetStats(petModel.typeOfPet) { pet ->
+                    val newHunger = (pet.petHunger - 1f).coerceAtLeast(0f)
+                pet.copy(
+                    petLove = (pet.petLove - 1f).coerceAtLeast(0f),
+                    petEnergy = (pet.petEnergy - 1f).coerceAtLeast(0f),
+                    petHunger = newHunger,
+                    petThirst = (pet.petThirst - 1f).coerceAtLeast(0f),
+                    petState = if (newHunger <= 40f) PetStates.EATING else pet.petState
+                )
             }
         }
     }

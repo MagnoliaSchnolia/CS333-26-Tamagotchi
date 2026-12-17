@@ -150,7 +150,7 @@ fun FarmingScreenTop(farmingscreentop: List<LumberModelClass>, lumberViewModel: 
         val context = LocalContext.current
 
         //highlight the card when selected vs when it's not selected
-        val cardColor = if (farming.isSelected) {
+        val cardColor = if (farming.isSelectedAxe) {
             MaterialTheme.colorScheme.primaryContainer
         } else {
             MaterialTheme.colorScheme.surface

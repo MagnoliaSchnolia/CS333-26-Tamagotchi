@@ -10,7 +10,7 @@ data class PetModel(
     val typeOfPet: Int,
     val name: Int,//String,
     val petImage: Int,
-    var isSelected: Boolean,
+    var isSelectedPet: Boolean,
     var isWorking: Boolean,
     var isOwned: Boolean = false,
     //Make enum vvvv

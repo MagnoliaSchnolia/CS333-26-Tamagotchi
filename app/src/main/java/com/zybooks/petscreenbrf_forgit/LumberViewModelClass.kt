@@ -20,7 +20,7 @@ class LumberViewModelClass(application: Application) : AndroidViewModel(applicat
 
     //helper property that gets selected upgrade from the list
     val selectedUpgrade: LumberModelClass?
-        get() = upgrades.find { it.isSelected }
+        get() = upgrades.find { it.isSelectedAxe }
 
     init {
         //load upgrades from the database when ViewModel starts

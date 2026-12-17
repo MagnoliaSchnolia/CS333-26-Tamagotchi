@@ -20,5 +20,5 @@ data class LumberModelClass(
     val upgradeText: String,
     val effectAmount: Int,
     val cost: Int,
-    val isSelected: Boolean
+    val isSelectedAxe: Boolean
 )
