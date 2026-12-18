@@ -1,7 +1,9 @@
 package com.zybooks.petscreenbrf_forgit
 
+import android.R.attr.tag
+import android.util.Log
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,6 +24,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -37,6 +43,9 @@ import androidx.navigation.NavController
 @Composable
 fun ShopLayout(shopViewModel: ShopViewModelClass, navController: NavController, name: String, modifier: Modifier = Modifier) {
 
+    var totalMoney by remember { mutableIntStateOf(0) }
+    var water by remember { mutableIntStateOf(0) }
+    var food by remember { mutableIntStateOf(0) }
     val shopContents = shopViewModel.purchases
 
     //This code makes the top bar that allows for navigation.
@@ -70,6 +79,39 @@ fun ShopLayout(shopViewModel: ShopViewModelClass, navController: NavController, 
             Text(text = ">")
         }
     }
+    Box(modifier = modifier.fillMaxSize()) {
+        Column{
+            Spacer(modifier = Modifier.height(140.dp))
+            Button(
+                onClick = { totalMoney += 10 },
+                modifier = Modifier
+                    .padding(5.dp)
+            ) {
+                Text(text = "Make Money")
+            }
+            Button(
+                onClick = { if (totalMoney >= 5){
+                    totalMoney -= 5
+                    water += 1
+                } },
+                modifier = Modifier
+                    .padding(5.dp)
+            ) {
+                Text(text = "Buy Water")
+            }
+            Button(
+                onClick = {
+                    if (totalMoney >= 15){
+                        totalMoney -= 15
+                        food += 1
+                    } },
+                modifier = Modifier
+                    .padding(5.dp)
+            ) {
+                Text(text = "Buy Food")
+            }
+        }
+    }
 
     //This chunk of code creates the drawable asset for the shopkeeper.
     Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
@@ -79,6 +121,24 @@ fun ShopLayout(shopViewModel: ShopViewModelClass, navController: NavController, 
 
                 modifier = Modifier.offset(y = 80.dp),
                 fontSize = 40.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = "Currency: $totalMoney",
+                modifier = Modifier.offset(y = 80.dp),
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold
+                )
+            Text(
+                text = "Water: $water",
+                modifier = Modifier.offset(y = 80.dp),
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = "Food: $food",
+                modifier = Modifier.offset(y = 80.dp),
+                fontSize = 20.sp,
                 fontWeight = FontWeight.Bold
             )
             Image(
@@ -97,7 +157,7 @@ fun ShopLayout(shopViewModel: ShopViewModelClass, navController: NavController, 
                 items(shopContents) { shopItem ->
                     ShopCard(
                         shopItem = shopItem,
-                        modifier = Modifier
+                        modifier = Modifier,
                     )
                 }
             }
@@ -106,15 +166,18 @@ fun ShopLayout(shopViewModel: ShopViewModelClass, navController: NavController, 
 }
 
 @Composable
-fun ShopCard(shopItem: ShopModelClass, modifier: Modifier = Modifier) {
+fun ShopCard(
+    shopItem: ShopModelClass,
+    modifier: Modifier = Modifier
+) {
     val context = LocalContext.current
-    val logs = 0
-
 
     // Safe fallback checks if getIdentifier() returned 0
+
     val titleText = if (shopItem.title != 0) stringResource(shopItem.title) else shopItem.hoverText
     val descText = if (shopItem.description != 0) stringResource(shopItem.description) else "Item Description"
     val imageRes = if (shopItem.imageResourceId != 0) shopItem.imageResourceId else R.drawable.food
+    val cost = if (shopItem.imageResourceId != 0) shopItem.cost else 0
     Card(
         modifier = modifier
             .fillMaxWidth()
@@ -126,8 +189,6 @@ fun ShopCard(shopItem: ShopModelClass, modifier: Modifier = Modifier) {
         ) {
             IconButton(
                 onClick = {
-                    // Pass shopItem.title (valid string resource ID) instead of contentId (DB primary key)
-                    // to prevent Resources$NotFoundException (#0x0 or invalid string ID) in ShopPopUp.
                     val intent = ShopPopUp.shopGetIntent(
                         context, shopItem.title, imageRes, shopItem.hoverText
                     )
@@ -158,7 +219,7 @@ fun ShopCard(shopItem: ShopModelClass, modifier: Modifier = Modifier) {
                     color = Color.Gray,
                     modifier = Modifier.padding(start = 6.dp)
                 )
-                Text("Cost: $logs")
+                Text("Cost: $cost")
             }
         }
     }
