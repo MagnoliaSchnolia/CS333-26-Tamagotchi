@@ -26,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
@@ -55,7 +56,8 @@ fun OptionsLayout(navController: NavController, name: String, modifier: Modifier
     var sliderPositionOptionsMaster by remember { mutableStateOf(25f) }
     var sliderPositionOptionsSound by remember { mutableStateOf(25f) }
     var sliderPositionOptionsMusic by remember { mutableStateOf(25f) }
-    var WipeMemory = 0
+    val context = LocalContext.current
+    val database = remember {Database(context)}
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -136,7 +138,7 @@ fun OptionsLayout(navController: NavController, name: String, modifier: Modifier
             )
         }
         Spacer(modifier = Modifier.height(120.dp))
-        Button(onClick = {WipeMemory = 1},
+        Button(onClick = {database.resetAllProgress()},
             shape = AbsoluteCutCornerShape(percent = 50),
             colors = ButtonColors(
                 containerColor = Color.Magenta,

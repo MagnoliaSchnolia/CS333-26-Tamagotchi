@@ -12,7 +12,7 @@ class Database(private val context: Context) :
         context,
         "Tamachopp.db",
         null,
-        2
+        6
     ) {
 
     override fun onCreate(db: SQLiteDatabase) {
@@ -20,6 +20,7 @@ class Database(private val context: Context) :
         initLumberTable(db)
         initPetTable(db)
         initShopTable(db)
+        initInventoryTable(db) //added to hold lumber being counted in Lumber game
 
     }
 
@@ -31,6 +32,7 @@ class Database(private val context: Context) :
         db.execSQL("DROP TABLE IF EXISTS lumber_upgrades")
         db.execSQL("DROP TABLE IF EXISTS pet_table")
         db.execSQL("DROP TABLE IF EXISTS shop_table")
+        db.execSQL("DROP TABLE IF EXISTS inventory_table")
 
         onCreate(db)
     }
@@ -46,14 +48,15 @@ class Database(private val context: Context) :
                 upgrade_text TEXT NOT NULL,
                 effect_amount INTEGER NOT NULL DEFAULT 0,
                 cost INTEGER NOT NULL DEFAULT 0,
-                is_selected INTEGER NOT NULL DEFAULT 0
+                is_selected INTEGER NOT NULL DEFAULT 0,
+                is_unlocked INTEGER NOT NULL DEFAULT 0
             );
             """.trimIndent()
         )
 
         db.execSQL(
             """
-            INSERT INTO lumber_upgrades
+            INSERT OR REPLACE INTO lumber_upgrades
             (
                 upgrade_id,
                 string_tag_name,
@@ -61,19 +64,20 @@ class Database(private val context: Context) :
                 upgrade_text,
                 effect_amount,
                 cost,
-                is_selected
+                is_selected,
+                is_unlocked
             )
             VALUES
-                (1, 'wood_cutting_upgrade_1', 'axe', '+1 Wood', 1, 10, 1),
-                (2, 'wood_cutting_upgrade_2', 'axe', '+2 Wood', 2, 20, 0),
-                (3, 'wood_cutting_upgrade_3', 'axe', '+3 Wood', 3, 30, 0),
-                (4, 'wood_cutting_upgrade_4', 'axe', '+4 Wood', 4, 40, 0),
-                (5, 'wood_cutting_upgrade_5', 'axe', '+5 Wood', 5, 50, 0),
-                (6, 'wood_cutting_upgrade_6', 'axe', '+6 Wood', 6, 60, 0),
-                (7, 'wood_cutting_upgrade_7', 'axe', '+7 Wood', 7, 70, 0),
-                (8, 'wood_cutting_upgrade_8', 'axe', '+8 Wood', 8, 80, 0),
-                (9, 'wood_cutting_upgrade_9', 'axe', '+9 Wood', 9, 90, 0),
-                (10, 'wood_cutting_upgrade_10', 'axe', '+10 Wood', 10, 100, 0);
+                (1, 'wood_cutting_upgrade_1', 'axe', '+1 Wood', 1, 0, 1, 1),
+                (2, 'wood_cutting_upgrade_2', 'axe', '+2 Wood', 2, 25, 0, 0),
+                (3, 'wood_cutting_upgrade_3', 'axe', '+3 Wood', 5, 75, 0, 0),
+                (4, 'wood_cutting_upgrade_4', 'axe', '+4 Wood', 10, 150, 0, 0),
+                (5, 'wood_cutting_upgrade_5', 'axe', '+5 Wood', 20, 300, 0, 0),
+                (6, 'wood_cutting_upgrade_6', 'axe', '+6 Wood', 40, 600, 0, 0),
+                (7, 'wood_cutting_upgrade_7', 'axe', '+7 Wood', 80, 1200, 0, 0),
+                (8, 'wood_cutting_upgrade_8', 'axe', '+8 Wood', 150, 2500, 0, 0),
+                (9, 'wood_cutting_upgrade_9', 'axe', '+9 Wood', 300, 5000, 0, 0),
+                (10, 'wood_cutting_upgrade_10', 'axe', '+10 Wood', 600, 10000, 0, 0);
             """.trimIndent()
         )
     }
@@ -100,11 +104,14 @@ class Database(private val context: Context) :
             val stringTagName = cursor.getString(cursor.getColumnIndexOrThrow("string_tag_name"))
 
             @Suppress("DiscouragedApi")
-            val stringResourceId = context.resources.getIdentifier(
+            var stringResourceId = context.resources.getIdentifier(
                 stringTagName,
                 "string",
                 context.packageName
             )
+            if (stringResourceId == 0) {
+                stringResourceId = R.string.idle_screen_name
+            }
 
             // val stringValue = context.getString(stringResourceId)
 
@@ -112,21 +119,28 @@ class Database(private val context: Context) :
                 cursor.getString(cursor.getColumnIndexOrThrow("image_name"))
 
             @Suppress("DiscouragedApi")
-            val imageResourceId = context.resources.getIdentifier(
+            var imageResourceId = context.resources.getIdentifier(
                 imageName,
                 "drawable",
                 context.packageName
             )
+            if (imageResourceId == 0) {
+                imageResourceId = R.drawable.food
+            }
 
             val upgradeText = cursor.getString(cursor.getColumnIndexOrThrow("upgrade_text"))
             val effectAmount = cursor.getInt(cursor.getColumnIndexOrThrow("effect_amount"))
             val cost = cursor.getInt(cursor.getColumnIndexOrThrow("cost"))
             val isSelectedAxe = cursor.getInt(cursor.getColumnIndexOrThrow("is_selected"))
+            val isUnlocked = cursor.getInt(cursor.getColumnIndexOrThrow("is_unlocked"))
 
             upgrades.add(
                 LumberModelClass(
                     upgradeId, stringResourceId, imageResourceId, upgradeText,
-                    effectAmount, cost, isSelectedAxe == 1
+                    effectAmount,
+                    cost,
+                    isSelectedAxe == 1,
+                    isUnlocked == 1
                 )
 
                 //  cursor.getInt(cursor.getColumnIndexOrThrow(upgrade_id))
@@ -136,6 +150,14 @@ class Database(private val context: Context) :
         cursor.close()
 
         return upgrades
+    }
+
+    //updates the database so only one upgrade can be selected at a time
+    fun checkAndUnlockAxeUpgrades(){
+        val db = writableDatabase
+        db.execSQL("UPDATE lumber_upgrades SET is_unlocked = 1 WHERE upgrade_id = 1 OR cost <= ${getLumberCount()}")
+        db.execSQL("UPDATE lumber_upgrades SET is_unlocked = 0 WHERE upgrade_id > 1 AND cost > ${getLumberCount()}")
+
     }
 
     //changed //pushes the value of what axe is selected to the database
@@ -152,6 +174,46 @@ class Database(private val context: Context) :
         )
     }
 
+    private fun initInventoryTable(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+                CREATE TABLE IF NOT EXISTS inventory_table (
+                resource_name TEXT PRIMARY KEY,
+                amount INTEGER NOT NULL DEFAULT 0
+                ); 
+            """.trimIndent()
+        )
+        db.execSQL(
+            """
+                INSERT OR IGNORE INTO inventory_table(resource_name, amount)
+                VALUES ('lumber', 0);
+            """.trimIndent()
+        )
+    }
+
+    //gets current lumber count
+    fun getLumberCount(): Int {
+        val db = readableDatabase
+        val cursor = db.rawQuery(
+            "SELECT amount FROM inventory_table WHERE resource_name = 'lumber'",
+            null
+        )
+        var lumberCount = 0
+        if (cursor.moveToFirst()) {
+            lumberCount = cursor.getInt(cursor.getColumnIndexOrThrow("amount"))
+        }
+        cursor.close()
+        return lumberCount
+    }
+
+    //adds or updates lumber count
+    fun updateLumberCount(newAmount: Int) {
+        val db = writableDatabase
+        db.execSQL(
+            "UPDATE inventory_table SET amount = ? WHERE resource_name = 'lumber'",
+            arrayOf(newAmount)
+        )
+    }
 
     private fun initPetTable(db: SQLiteDatabase) {
         db.execSQL(
@@ -217,11 +279,14 @@ class Database(private val context: Context) :
             val name = cursor.getString(cursor.getColumnIndexOrThrow("name"))
 
             @Suppress("DiscouragedApi")
-            val stringResourceId = context.resources.getIdentifier(
+            var stringResourceId = context.resources.getIdentifier(
                 name,
                 "string",
                 context.packageName
             )
+            if (stringResourceId == 0) {
+                stringResourceId = R.string.idle_screen_name
+            }
 
             // val stringValue = context.getString(stringResourceId)
 
@@ -229,11 +294,14 @@ class Database(private val context: Context) :
                 cursor.getString(cursor.getColumnIndexOrThrow("petImageName"))
 
             @Suppress("DiscouragedApi")
-            val imageResourceId = context.resources.getIdentifier(
+            var imageResourceId = context.resources.getIdentifier(
                 imageName,
                 "drawable",
                 context.packageName
             )
+            if (imageResourceId == 0) {
+                imageResourceId = R.drawable.placeholder_pet
+            }
 
             val isSelectedPet = cursor.getInt(cursor.getColumnIndexOrThrow("isSelectedPet"))
             val isSelectedBool: Boolean = (isSelectedPet == 1)
@@ -293,11 +361,14 @@ class Database(private val context: Context) :
             val name = cursor.getString(cursor.getColumnIndexOrThrow("name"))
 
             @Suppress("DiscouragedApi")
-            val stringResourceId = context.resources.getIdentifier(
+            var stringResourceId = context.resources.getIdentifier(
                 name,
                 "string",
                 context.packageName
             )
+            if (stringResourceId == 0) {
+                stringResourceId = R.string.idle_screen_name
+            }
 
             // val stringValue = context.getString(stringResourceId)
 
@@ -305,11 +376,14 @@ class Database(private val context: Context) :
                 cursor.getString(cursor.getColumnIndexOrThrow("petImageName"))
 
             @Suppress("DiscouragedApi")
-            val imageResourceId = context.resources.getIdentifier(
+            var imageResourceId = context.resources.getIdentifier(
                 imageName,
                 "drawable",
                 context.packageName
             )
+            if (imageResourceId == 0) {
+                imageResourceId = R.drawable.placeholder_pet
+            }
 
             val isSelectedPet = cursor.getInt(cursor.getColumnIndexOrThrow("isSelectedPet"))
             val isSelectedBool: Boolean = (isSelectedPet == 1)
@@ -346,6 +420,31 @@ class Database(private val context: Context) :
         cursor.close()
 
         return pets
+    }
+
+    //updates to databse so only one pet is working at a time
+    fun updateWorkingPet(workingPetId: Int) {
+        val db = writableDatabase
+        //reset all pets value isWorking = 0
+        db.execSQL("UPDATE pet_table SET isWorking = 0")
+        //set chosen pet value isWorking = 1 and value isSelected = 0
+        db.execSQL("UPDATE pet_table SET isWorking = 1, isSelectedPet = 0 WHERE typeOfPet = ?",
+            arrayOf(workingPetId))
+    }
+
+    //updates to databse so only one pet is selected at a time
+    fun updateSelectedPet(selectedPetId: Int) {
+        val db = writableDatabase
+        db.execSQL("UPDATE pet_table SET isSelectedPet = 0")
+        db.execSQL("UPDATE pet_table SET isSelectedPet = 1, isWorking = 0 WHERE typeOfPet = ?",
+            arrayOf(selectedPetId)
+        )
+    }
+
+    //updates to the database to deselect a working pet
+    fun stopWorkingPet() {
+        val db = writableDatabase
+        db.execSQL("UPDATE pet_table SET isWorking = 0")
     }
 
     private fun initShopTable(db: SQLiteDatabase) {
@@ -436,7 +535,13 @@ class Database(private val context: Context) :
 
             shopItems.add(
                 ShopModelClass(
-                    contentId, title, description, imageResourceId, hoverText, cost, isSelectedShop == 1
+                    contentId,
+                    title,
+                    description,
+                    imageResourceId,
+                    hoverText,
+                    cost,
+                    isSelectedShop == 1
                 )
             )
         }
@@ -444,6 +549,21 @@ class Database(private val context: Context) :
         cursor.close()
 
         return shopItems
+    }
+
+    //resets all majority of the values in the game
+    fun resetAllProgress() {
+        val db = writableDatabase
+        //resets lumber count to 0
+        db.execSQL("INSERT OR REPLACE INTO inventory_table (resource_name, amount) VALUES ('lumber', 0)")
+
+        //resets axe upgrades where axe 1 is selected
+        db.execSQL("UPDATE lumber_upgrades SET is_selected = 0")
+        db.execSQL("UPDATE lumber_upgrades SET is_selected = 1 WHERE upgrade_id = 1")
+
+        //resets pets so the default pet is loaded and no pet is working
+        db.execSQL("UPDATE pet_table SET isWorking = 0, isSelectedPet = 0 ")
+        db.execSQL("UPDATE pet_table SET isSelectedPet = 1 WHERE typeOfPet = 0")
     }
 
 

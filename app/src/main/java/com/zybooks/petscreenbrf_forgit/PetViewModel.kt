@@ -31,6 +31,8 @@ class PetViewModel(private val database: Database) : ViewModel() {
         get() = ownedPetList.find { it.isSelectedPet } ?: ownedPetList.firstOrNull() ?: PetModel(0, 0, 0, true, false)
 
     fun selectPet(pet: PetModel) {
+        database.updateSelectedPet(pet.typeOfPet) //saves to database
+
         ownedPetList.forEachIndexed { index, item ->
             ownedPetList[index] = item.copy(
                 isSelectedPet = (item.typeOfPet == pet.typeOfPet),
@@ -48,6 +50,8 @@ class PetViewModel(private val database: Database) : ViewModel() {
 
 
     fun setWorkPet(pet: PetModel) {
+        database.updateWorkingPet(pet.typeOfPet) //saves to database
+
         ownedPetList.forEachIndexed { index, item ->
             ownedPetList[index] = item.copy(
                 isWorking = (item.typeOfPet == pet.typeOfPet),

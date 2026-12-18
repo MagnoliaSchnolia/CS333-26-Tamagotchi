@@ -126,8 +126,10 @@ fun ShopCard(shopItem: ShopModelClass, modifier: Modifier = Modifier) {
         ) {
             IconButton(
                 onClick = {
+                    // Pass shopItem.title (valid string resource ID) instead of contentId (DB primary key)
+                    // to prevent Resources$NotFoundException (#0x0 or invalid string ID) in ShopPopUp.
                     val intent = ShopPopUp.shopGetIntent(
-                        context, shopItem.contentId, imageRes, shopItem.hoverText
+                        context, shopItem.title, imageRes, shopItem.hoverText
                     )
                     context.startActivity(intent)
                 }
