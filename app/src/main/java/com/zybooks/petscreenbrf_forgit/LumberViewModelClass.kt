@@ -6,9 +6,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.Job
 class LumberViewModelClass(application: Application) : AndroidViewModel(application) {
 
     //instantiate your SQLite database helper
@@ -16,15 +20,63 @@ class LumberViewModelClass(application: Application) : AndroidViewModel(applicat
 
     //compose state holding your upgrades list
     private var lumber_upgrades by mutableStateOf<List<LumberModelClass>>(emptyList())
+
     val upgrades: List<LumberModelClass> get() = lumber_upgrades
+    val unlockedUpgrades: List<LumberModelClass> get() = lumber_upgrades.filter { it.isUnlocked}
+
+    //keeps track of lumber count
+    var totalLumber by mutableStateOf(0)
+    private set
+
+    //holds working pet, or null if no pet is working (-1)
+    var workingPet by mutableStateOf<PetModel?>(null)
+    private set
+
+    //track the timer so it turns off when leaving the screen
+    private var timerJob: Job? = null
 
     //helper property that gets selected upgrade from the list
     val selectedUpgrade: LumberModelClass?
         get() = upgrades.find { it.isSelectedAxe }
 
     init {
+        //loads in lumber count from the database
+        totalLumber = database.getLumberCount()
+
+        //checks and unlock axes base on the lumber criteria
+        database.checkAndUnlockAxeUpgrades()
+
         //load upgrades from the database when ViewModel starts
         lumber_upgrades = database.getAllLumberUpgrades()
+        //loads in the current working pet from the database
+        workingPet = database.getOwnedPets().find { it.isWorking}
+
+        //timer starts when lumber view is opened
+        //startLumberTimer()
+    }
+
+     fun startLumberTimer() {
+        if (timerJob?.isActive == true) return
+         timerJob = viewModelScope.launch{
+            while (true) {
+                delay(3000L) //gets lumber every 3 seconds
+                if (workingPet != null) {
+                    val woodGained = selectedUpgrade?.effectAmount ?: 1
+                    //update compose state
+                    totalLumber += woodGained
+                    //update new LumberCount to database
+                    database.updateLumberCount(totalLumber)
+
+                    database.checkAndUnlockAxeUpgrades()
+                    lumber_upgrades = database.getAllLumberUpgrades()
+                }
+            }
+        }
+    }
+
+    fun stopLumberTimer() {
+        timerJob?.cancel()
+        timerJob = null
     }
 
     //called when the user selects an upgrade in the UI
@@ -35,46 +87,22 @@ class LumberViewModelClass(application: Application) : AndroidViewModel(applicat
         //refresh the list from the database so the UI updates immediately
         lumber_upgrades = database.getAllLumberUpgrades()
     }
-}
-/*
-class LumberViewModelClass(private val database: Database): ViewModel() {
-//class LumberViewModelClass(application: Application) : AndroidViewModel(application) {
 
-    private var lumber_upgrades by mutableStateOf<List<LumberModelClass>>(emptyList())
+    //clears the working pet
+    fun stopWorking(){
+        database.stopWorkingPet()
+        refreshData()
+    }
 
-
-    val upgrades: List<LumberModelClass> get() = lumber_upgrades
-
-    init {
-        lumber_upgrades =database.getAllLumberUpgrades()
-
+    //reloads everything from the database (used to refresh the values after data
+    //is cleared from options)
+    fun refreshData() {
+        totalLumber = database.getLumberCount()
+        database.checkAndUnlockAxeUpgrades()
+        lumber_upgrades = database.getAllLumberUpgrades()
+        workingPet = database.getOwnedPets().find { it.isWorking }
     }
 }
 
- */
-/*
-    //Initialize state using the database
-    //private val _lumberModelClass = MutableStateFlow(Database.woodCuttingUpgrades())
-
-    //Expose state to the UI with stateFlow
-    //val lumberModelClass: StateFlow<List<LumberModelClass>> = _lumberModelClass.asStateFlow()
-
-    //Event function to modify the state
-    fun addWoodCuttingUpgrade(stringResourceId: Int, imageResourceId: Int, upgradeText: String, lumberTypeOfUpgrade: String) {
-        val newWoodCuttingUpgrade = LumberModelClass(
-            stringResourceId = stringResourceId,
-            imageResourceId = imageResourceId,
-            upgradeText = upgradeText,
-        )
-        _lumberModelClass.value = _lumberModelClass.value + newWoodCuttingUpgrade
-
-    }
-    fun removeWoodCuttingUpgrade(lumberModelClass: LumberModelClass) {
-        _lumberModelClass.value = _lumberModelClass.value - lumberModelClass
-    }
-}
-
-
- */
 
 
