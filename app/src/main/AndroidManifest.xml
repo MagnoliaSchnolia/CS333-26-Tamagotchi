@@ -7,14 +7,14 @@
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
-        android:label="@string/app_name"
+        android:label="@string/idle_screen_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.PetScreenBRF_forGit">
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:label="@string/app_name"
+            android:label="@string/idle_screen_name"
             android:theme="@style/Theme.PetScreenBRF_forGit"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
@@ -26,14 +26,21 @@
         <activity
             android:name=".MinePlaceholder"
             android:exported="false"
-            android:label="@string/app_name"
+            android:label="@string/idle_screen_name"
             android:theme="@style/Theme.PetScreenBRF_forGit"
             android:windowSoftInputMode="adjustResize"/>
         <activity
             android:name=".LumberIconPopUp"
             android:exported="false"
-            android:label="@string/app_name"
-            android:theme="@style/Theme.PetScreenBRF_forGit"
+            android:label="@string/idle_screen_name"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:windowSoftInputMode="adjustResize"/>
+        <!-- Register ShopPopUp to prevent ActivityNotFoundException when opening shop item popups -->
+        <activity
+            android:name=".ShopPopUp"
+            android:exported="false"
+            android:label="@string/idle_screen_name"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
             android:windowSoftInputMode="adjustResize"/>
     </application>
 
