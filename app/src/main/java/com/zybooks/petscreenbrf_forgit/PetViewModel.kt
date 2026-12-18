@@ -44,9 +44,17 @@ class PetViewModel(private val database: Database) : ViewModel() {
     fun updatePetStats(typeOfPet: Int, transform: (PetModel) -> PetModel) {
         val index = ownedPetList.indexOfFirst { it.typeOfPet == typeOfPet }
         if (index != -1) {
-            ownedPetList[index] = transform(ownedPetList[index])
+            // 1. Calculate updated pet state in memory
+            val updatedPet = transform(ownedPetList[index])
+
+            // 2. Update Compose state list for immediate UI recomposition
+            ownedPetList[index] = updatedPet
+
+            // 3. Save updated stats to SQLite database
+            database.updatePets(updatedPet)
         }
     }
+
 
 
     fun setWorkPet(pet: PetModel) {
@@ -64,6 +72,8 @@ class PetViewModel(private val database: Database) : ViewModel() {
         val workingPet = ownedPetList.find { it.isWorking }
         return workingPet?.typeOfPet ?: -1
     }
+
+
 
 }
 

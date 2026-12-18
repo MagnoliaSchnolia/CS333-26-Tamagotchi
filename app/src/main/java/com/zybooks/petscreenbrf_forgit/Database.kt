@@ -447,6 +447,29 @@ class Database(private val context: Context) :
         db.execSQL("UPDATE pet_table SET isWorking = 0")
     }
 
+    //Takes in an array of the pet's states and updates the database with the corresponding tags
+    fun updatePets(pet: PetModel){
+        val db = writableDatabase
+        db.execSQL(
+            """
+        UPDATE pet_table 
+        SET petLove = ?, petEnergy = ?, petHunger = ?, petThirst = ?, petState = ?, isOwned = ?, isSelectedPet = ?, isWorking = ?
+        WHERE typeOfPet = ?
+        """.trimIndent(),
+            arrayOf(
+                pet.petLove,
+                pet.petEnergy,
+                pet.petHunger,
+                pet.petThirst,
+                pet.petState.state,
+                pet.isOwned,
+                pet.isSelectedPet,
+                pet.isWorking,
+                pet.typeOfPet
+            )
+        )
+    }
+
     private fun initShopTable(db: SQLiteDatabase) {
         db.execSQL(
             """
@@ -563,7 +586,7 @@ class Database(private val context: Context) :
 
         //resets pets so the default pet is loaded and no pet is working
         db.execSQL("UPDATE pet_table SET isWorking = 0, isSelectedPet = 0 ")
-        db.execSQL("UPDATE pet_table SET isSelectedPet = 1 WHERE typeOfPet = 0")
+        db.execSQL("UPDATE pet_table SET isSelectedPet = 1, petLove = 75, petEnergy = 75, petHunger = 75, petThirst = 75, petState = 1 WHERE typeOfPet = 0")
     }
 
 
